@@ -1,0 +1,9 @@
+# Frontend gitignore file
+node_modules/
+dist/
+.angular/
+.cache/
+coverage/
+*.log
+.DS_Store
+Thumbs.db

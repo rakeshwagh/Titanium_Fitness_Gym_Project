@@ -1,0 +1,132 @@
+const HEADERS = [
+  "membership_id",
+  "customer_name",
+  "mobile_number",
+  "email",
+  "membership_type",
+  "membership_amount",
+  "currency",
+  "payment_status",
+  "registration_status",
+  "membership_start_date",
+  "membership_end_date",
+  "registration_date",
+  "whatsapp_consent",
+  "location_id",
+  "batch_id"
+];
+
+function doPost(event) {
+  try {
+    const request = JSON.parse(event.postData.contents);
+    const expectedSecret = PropertiesService.getScriptProperties().getProperty("API_SECRET");
+    if (!expectedSecret || request.secret !== expectedSecret) {
+      return jsonResponse({ success: false, message: "Unauthorized" });
+    }
+
+    const spreadsheetId = PropertiesService.getScriptProperties().getProperty("SPREADSHEET_ID");
+    if (!spreadsheetId) {
+      throw new Error("SPREADSHEET_ID script property is missing");
+    }
+    const sheet = getMembershipSheet(spreadsheetId);
+    const data = request.data || {};
+
+    switch (request.action) {
+      case "append_membership":
+        sheet.appendRow(sheetHeaders(sheet).map(function (header) {
+          return data.membership[header] || "";
+        }));
+        return jsonResponse({ success: true });
+      case "get_memberships":
+        return jsonResponse({ success: true, memberships: getMemberships(sheet) });
+      case "update_membership":
+        return jsonResponse(updateMembership(sheet, data));
+      case "delete_membership":
+        return jsonResponse(deleteMembership(sheet, data.membership_id));
+      default:
+        return jsonResponse({ success: false, message: "Unknown action" });
+    }
+  } catch (error) {
+    console.error(error);
+    return jsonResponse({ success: false, message: "Sheet operation failed" });
+  }
+}
+
+function getMembershipSheet(spreadsheetId) {
+  const spreadsheet = SpreadsheetApp.openById(spreadsheetId);
+  let sheet = spreadsheet.getSheetByName("Memberships");
+  if (!sheet) {
+    sheet = spreadsheet.insertSheet("Memberships");
+  }
+
+  if (sheet.getLastRow() === 0) {
+    sheet.getRange(1, 1, 1, HEADERS.length).setValues([HEADERS]);
+  } else {
+    const existingHeaders = sheetHeaders(sheet);
+    HEADERS.forEach(function (header) {
+      if (existingHeaders.indexOf(header) === -1) {
+        sheet.getRange(1, sheet.getLastColumn() + 1).setValue(header);
+        existingHeaders.push(header);
+      }
+    });
+  }
+  return sheet;
+}
+
+function sheetHeaders(sheet) {
+  if (sheet.getLastColumn() === 0) {
+    return [];
+  }
+  return sheet.getRange(1, 1, 1, sheet.getLastColumn()).getValues()[0];
+}
+
+function getMemberships(sheet) {
+  const values = sheet.getDataRange().getValues();
+  if (values.length < 2) {
+    return [];
+  }
+  const headers = values[0];
+  return values.slice(1).map(function (row) {
+    const membership = {};
+    headers.forEach(function (header, index) {
+      membership[header] = row[index] === null ? "" : String(row[index]);
+    });
+    return membership;
+  });
+}
+
+function updateMembership(sheet, data) {
+  const values = sheet.getDataRange().getValues();
+  const headers = values[0];
+  const idColumn = headers.indexOf("membership_id");
+  for (let index = 1; index < values.length; index += 1) {
+    if (String(values[index][idColumn]) === String(data.membership_id)) {
+      Object.keys(data.updates || {}).forEach(function (key) {
+        const column = headers.indexOf(key);
+        if (column !== -1 && key !== "membership_id") {
+          sheet.getRange(index + 1, column + 1).setValue(data.updates[key]);
+        }
+      });
+      return { success: true, updated: true };
+    }
+  }
+  return { success: true, updated: false };
+}
+
+function deleteMembership(sheet, membershipId) {
+  const values = sheet.getDataRange().getValues();
+  const idColumn = values[0].indexOf("membership_id");
+  for (let index = 1; index < values.length; index += 1) {
+    if (String(values[index][idColumn]) === String(membershipId)) {
+      sheet.deleteRow(index + 1);
+      return { success: true, deleted: true };
+    }
+  }
+  return { success: true, deleted: false };
+}
+
+function jsonResponse(value) {
+  return ContentService
+    .createTextOutput(JSON.stringify(value))
+    .setMimeType(ContentService.MimeType.JSON);
+}

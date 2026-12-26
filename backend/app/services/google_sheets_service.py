@@ -1,0 +1,160 @@
+import logging
+from datetime import date, datetime
+from decimal import Decimal
+from typing import Any
+
+import httpx
+
+from app.core.config import settings
+from app.core.exceptions import AppException
+
+
+logger = logging.getLogger(__name__)
+
+HEADERS = [
+    "membership_id",
+    "customer_name",
+    "mobile_number",
+    "email",
+    "membership_type",
+    "membership_amount",
+    "currency",
+    "payment_status",
+    "registration_status",
+    "membership_start_date",
+    "membership_end_date",
+    "registration_date",
+    "whatsapp_consent",
+    "location_id",
+    "batch_id",
+]
+
+
+class GoogleSheetsService:
+    """Access membership rows through a Google Apps Script web app."""
+
+    def _request(
+        self,
+        action: str,
+        data: dict[str, Any] | None = None,
+    ) -> dict[str, Any]:
+        if not settings.GOOGLE_APPS_SCRIPT_URL or not settings.GOOGLE_APPS_SCRIPT_SECRET:
+            raise AppException(
+                message="Google Sheets is not configured",
+                error_code="GOOGLE_SHEETS_NOT_CONFIGURED",
+                status_code=503,
+            )
+
+        payload = {
+            "secret": settings.GOOGLE_APPS_SCRIPT_SECRET,
+            "action": action,
+            "data": data or {},
+        }
+
+        try:
+            with httpx.Client(timeout=15.0, follow_redirects=True) as client:
+                response = client.post(
+                    settings.GOOGLE_APPS_SCRIPT_URL,
+                    json=payload,
+                )
+                response.raise_for_status()
+                result = response.json()
+        except (httpx.HTTPError, ValueError):
+            logger.exception("Google Apps Script request failed | action=%s", action)
+            raise AppException(
+                message="Google Sheets is temporarily unavailable",
+                error_code="GOOGLE_SHEETS_TEMPORARILY_UNAVAILABLE",
+                status_code=503,
+            ) from None
+
+        if not isinstance(result, dict) or not result.get("success"):
+            logger.error("Google Apps Script rejected request | action=%s", action)
+            raise AppException(
+                message="Google Sheets operation failed",
+                error_code="GOOGLE_SHEETS_REQUEST_FAILED",
+                status_code=503,
+            )
+
+        return result
+
+    @staticmethod
+    def _serialize_value(value: Any) -> Any:
+        if value is None:
+            return ""
+        if isinstance(value, (date, datetime)):
+            return value.isoformat()
+        if isinstance(value, Decimal):
+            return str(value)
+        if isinstance(value, bool):
+            return str(value).lower()
+        if hasattr(value, "value"):
+            return value.value
+        return str(value)
+
+    def _serialize_membership(
+        self,
+        membership: dict[str, Any],
+    ) -> dict[str, Any]:
+        return {
+            header: self._serialize_value(membership.get(header))
+            for header in HEADERS
+        }
+
+    def append_membership(self, membership: dict[str, Any]) -> None:
+        self._request(
+            "append_membership",
+            {"membership": self._serialize_membership(membership)},
+        )
+        logger.info("Membership record inserted successfully")
+
+    def get_all_memberships(self) -> list[dict[str, Any]]:
+        result = self._request("get_memberships")
+        records = result.get("memberships")
+        if not isinstance(records, list):
+            raise AppException(
+                message="Google Sheets returned an invalid response",
+                error_code="GOOGLE_SHEETS_INVALID_RESPONSE",
+                status_code=503,
+            )
+        return records
+
+    def get_membership_by_id(
+        self,
+        membership_id: str,
+    ) -> dict[str, Any] | None:
+        return next(
+            (
+                record
+                for record in self.get_all_memberships()
+                if record.get("membership_id") == membership_id
+            ),
+            None,
+        )
+
+    def update_membership(
+        self,
+        membership_id: str,
+        updates: dict[str, Any],
+    ) -> bool:
+        result = self._request(
+            "update_membership",
+            {
+                "membership_id": membership_id,
+                "updates": {
+                    key: self._serialize_value(value)
+                    for key, value in updates.items()
+                    if key in HEADERS and key != "membership_id"
+                },
+            },
+        )
+        return bool(result.get("updated"))
+
+    def delete_membership(self, membership_id: str) -> bool:
+        result = self._request(
+            "delete_membership",
+            {"membership_id": membership_id},
+        )
+        return bool(result.get("deleted"))
+
+
+google_sheets_service = GoogleSheetsService()
