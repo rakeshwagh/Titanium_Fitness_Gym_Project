@@ -24,7 +24,7 @@ import { BookingService } from '../../core/services/booking.service';
                 <div class="col-md-6" *ngFor="let plan of data.plans">
                   <label class="plan-card w-100" [class.selected]="form.controls.planId.value === plan.id">
                     <input type="radio" formControlName="planId" [value]="plan.id">
-                    <span class="plan-duration">{{ plan.durationMonths }} MONTHS</span>
+                    <span class="plan-duration">{{ plan.category | uppercase }} · {{ plan.durationLabel }}</span>
                     <span class="plan-name">{{ plan.name }}</span>
                     <span class="plan-price">₹{{ plan.price | number }}</span>
                     <span class="plan-desc">{{ plan.description }}</span>
@@ -63,7 +63,7 @@ import { BookingService } from '../../core/services/booking.service';
               <div class="summary-card sticky-lg-top">
                 <p class="eyebrow">YOUR SELECTION</p><h3>Membership summary</h3>
                 <div class="summary-row"><span>Plan</span><strong>{{ selectedPlan?.name || 'Not selected' }}</strong></div>
-                <div class="summary-row"><span>Duration</span><strong>{{ selectedPlan?.durationMonths || '—' }} months</strong></div>
+                <div class="summary-row"><span>Duration</span><strong>{{ selectedPlan?.durationLabel || '—' }}</strong></div>
                 <div class="summary-row"><span>Location</span><strong>{{ selectedLocation?.name || 'Not selected' }}</strong></div>
                 <div class="summary-row"><span>Batch</span><strong>{{ selectedBatch?.timing || 'Not selected' }}</strong></div>
                 <div class="summary-total"><span>Plan amount</span><strong>₹{{ selectedPlan?.price || 0 | number }}</strong></div>

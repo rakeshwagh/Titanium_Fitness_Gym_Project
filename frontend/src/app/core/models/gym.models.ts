@@ -1,7 +1,9 @@
 export interface MembershipPlan {
   id: string;
   name: string;
+  category: string;
   durationMonths: number;
+  durationLabel: string;
   price: number;
   description: string;
   features: string[];

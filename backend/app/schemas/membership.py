@@ -1,7 +1,7 @@
 from datetime import date
 from decimal import Decimal
 from enum import Enum
-from typing import Annotated
+from typing import Annotated, Literal
 
 from pydantic import (
     BaseModel,
@@ -91,6 +91,20 @@ class MembershipRegistrationResponse(BaseModel):
     registration_status: RegistrationStatus
 
     message: str
+
+    owner_notification_channel: Literal[
+        "manual",
+        "disabled",
+        "email",
+        "whatsapp",
+    ]
+
+    owner_notification_status: Literal[
+        "manual",
+        "disabled",
+        "accepted",
+        "failed",
+    ]
 
 
 class MembershipPlanResponse(BaseModel):

@@ -4,6 +4,7 @@ from decimal import Decimal
 
 from starlette.concurrency import run_in_threadpool
 
+from app.core.config import settings
 from app.core.exceptions import AppException
 from app.core.logging import get_logger
 from app.schemas.membership import (
@@ -18,6 +19,10 @@ from app.services.membership_plans import (
     get_membership_plan,
 )
 from app.services.google_sheets_service import google_sheets_service
+from app.services.owner_notification_service import (
+    OwnerNotificationError,
+    owner_notification_service,
+)
 from app.utils.membership_id import generate_membership_id
 
 
@@ -114,7 +119,20 @@ class MembershipService:
             membership_id,
         )
 
-        # 5. Return response to Angular; WhatsApp is user-initiated via wa.me.
+        try:
+            notification_channel, notification_status = (
+                await owner_notification_service.notify(membership_data)
+            )
+        except OwnerNotificationError as error:
+            notification_channel = settings.OWNER_NOTIFICATION_CHANNEL
+            notification_status = "failed"
+            logger.error(
+                "Owner notification failed | channel=%s membership_id=%s reason=%s",
+                notification_channel,
+                membership_id,
+                error,
+            )
+
         return MembershipRegistrationResponse(
             membership_id=membership_id,
             customer_name=request.name,
@@ -124,6 +142,8 @@ class MembershipService:
             payment_status=PaymentStatus.DEMO_COMPLETED,
             registration_status=RegistrationStatus.ACTIVE,
             message="Membership registered successfully.",
+            owner_notification_channel=notification_channel,
+            owner_notification_status=notification_status,
         )
 
 membership_service = MembershipService()

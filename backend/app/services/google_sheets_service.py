@@ -1,4 +1,5 @@
 import logging
+import re
 from datetime import date, datetime
 from decimal import Decimal
 from typing import Any
@@ -68,11 +69,26 @@ class GoogleSheetsService:
             ) from None
 
         if not isinstance(result, dict) or not result.get("success"):
-            logger.error("Google Apps Script rejected request | action=%s", action)
+            upstream_error_code = (
+                result.get("error_code")
+                if isinstance(result, dict)
+                else None
+            )
+            if not isinstance(upstream_error_code, str) or not re.fullmatch(
+                r"[A-Z0-9_]{1,64}",
+                upstream_error_code,
+            ):
+                upstream_error_code = "UNSPECIFIED"
+            logger.error(
+                "Google Apps Script rejected request | action=%s | upstream_error_code=%s",
+                action,
+                upstream_error_code,
+            )
             raise AppException(
                 message="Google Sheets operation failed",
                 error_code="GOOGLE_SHEETS_REQUEST_FAILED",
                 status_code=503,
+                details={"upstream_error_code": upstream_error_code},
             )
 
         return result
@@ -106,6 +122,12 @@ class GoogleSheetsService:
             {"membership": self._serialize_membership(membership)},
         )
         logger.info("Membership record inserted successfully")
+
+    def send_owner_email(self, subject: str, body: str) -> None:
+        self._request(
+            "send_owner_email",
+            {"subject": subject, "body": body},
+        )
 
     def get_all_memberships(self) -> list[dict[str, Any]]:
         result = self._request("get_memberships")

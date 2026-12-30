@@ -1,43 +1,79 @@
-# Titanium Fitness 2.0 — Angular demo
+# Frontend SOP
 
-A responsive Angular membership enquiry prototype connected to a FastAPI backend.
+Angular single-page app for Titanium Fitness membership enquiries. It displays
+the plan catalogue, collects customer/plan details, and calls the FastAPI
+backend. The backend owns plan validation, registration storage, and configured
+owner notifications.
 
-## Included
-- Home page with black/yellow fitness theme
-- Three-month and six-month sample plans
-- Location, batch, timing and trainer selection (sample data)
-- Customer details form with validation
-- Demo checkout (no payment gateway and no money is charged)
-- Membership checkout posts registrations to the backend, which saves them in Google Sheets through Google Apps Script.
-- A `wa.me` link opens a pre-filled gym enquiry. A person must press Send.
+> Checkout is a demo and does not collect or verify real payments.
+
+## Requirements
+
+- Node.js 20.19+ or 22.12+ and a compatible npm version.
+- FastAPI backend and Google Apps Script configured as described in the
+  [backend SOP](../backend/README.md).
 
 ## Run locally
-1. Install Node.js 20.19+ (or 22.12+) and a compatible npm version.
-2. Extract this project.
-3. Open a terminal in the project folder.
-4. Run:
-   ```bash
-   npm install
-   npm start
-   ```
-5. Start the backend and configure Apps Script as described in [backend setup](../backend/README.md).
-6. Open the local URL shown by Angular CLI (usually http://localhost:4200).
 
-## Important: replace sample business data
-Edit `src/app/core/data/gym-data.json`:
-- Confirm actual plan prices with the gym owner.
-- Confirm branch/location list.
-- Confirm batch timings, seats, trainer names.
-- Replace `whatsappNumber` with the intended recipient number in international digits only, e.g. 91 followed by the 10-digit Indian mobile number. Do not include `+`, spaces or hyphens.
+From PowerShell:
 
-The plan prices and trainers in this starter are placeholders, not verified Titanium Fitness prices or staff details.
+```powershell
+Set-Location .\frontend
+npm install
+npm start
+```
 
-## WhatsApp behavior
-Personal WhatsApp accounts do not offer an official API for automatic outbound messages. The app generates an official `wa.me` click-to-chat link after a membership is saved; opening WhatsApp and pressing **Send** remains a manual user action. Automatic messaging requires WhatsApp Business Platform.
+Open the URL printed by Angular CLI (typically `http://localhost:4200`). Start
+the backend separately. Development API requests use `proxy.conf.json` and
+target `http://127.0.0.1:8000`.
 
-## Demo and privacy notes
-- The checkout is simulated. It does not collect money and must not be presented as a real payment.
-- sessionStorage is temporary and browser-specific. It is not a central customer database.
-- This starter does not include authentication, admin dashboard, real payment processing, or a permanent member database.
-- Before collecting real customer data, publish a privacy notice and agree with the owner on who can access enquiries and how long they are retained.
-- The gym address is based on the address supplied during planning; confirm it with the owner before publishing.
+Build the production frontend:
+
+```powershell
+npm run build
+```
+
+The generated site is in `dist/titanium-fitness`. Configure the production web
+server to serve the Angular single-page routes and proxy `/api/v1` to the
+FastAPI service.
+
+## Business data
+
+Review `src/app/core/data/gym-data.json` before launch:
+
+- Gym identity, address, phone, and manual WhatsApp-link recipient.
+- Locations, available training batches, seats, and trainer descriptions.
+- Membership plan names, category/session or duration label, prices, and
+  feature descriptions.
+
+Plan IDs and authoritative prices must match
+`backend/app/services/membership_plans.py`. Update both when the gym changes a
+plan; the backend price is used for registration and owner notifications.
+Current customer-confirmed plan prices are listed in the [root handover
+SOP](../README.md#1-confirm-business-information).
+
+## Notification behavior
+
+The notification channel is selected on the backend using
+`OWNER_NOTIFICATION_CHANNEL`; do not add provider tokens or email secrets to
+Angular:
+
+- `manual`: displays a prefilled WhatsApp link and requires a person to press
+  Send.
+- `email`: backend submits owner email through Google Apps Script.
+- `whatsapp`: backend submits an approved WhatsApp Cloud API template.
+- `disabled`: sends no owner notification.
+
+The UI shows the notification result returned by the backend. `accepted` means
+the provider accepted the request; it is not proof of final delivery.
+
+## Before production
+
+- Verify customer-facing plan prices and all gym details with the owner.
+- Confirm HTTPS hosting, production API routing, and the allowed backend CORS
+  origin.
+- Publish a privacy notice and agree on access/retention of customer data.
+- Verify the demo-payment notice remains visible. This app has no real payment
+  gateway or payment verification.
+- Test one registration per plan family and confirm the stored price and
+  selected owner-notification behavior.

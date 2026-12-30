@@ -11,6 +11,8 @@ export interface MembershipRegistration {
   payment_status: string;
   registration_status: string;
   message: string;
+  owner_notification_channel: 'manual' | 'disabled' | 'email' | 'whatsapp';
+  owner_notification_status: 'manual' | 'disabled' | 'accepted' | 'failed';
 }
 
 interface ApiResponse<T> {

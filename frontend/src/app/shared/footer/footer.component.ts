@@ -21,11 +21,13 @@ import { GymDataService } from '../../core/services/gym-data.service';
           <div class="col-lg-3">
             <h6 class="footer-heading">GET STARTED</h6>
             <a routerLink="/membership" class="footer-link">Explore memberships <i class="bi bi-arrow-right"></i></a>
+            <p class="muted-copy mt-3 mb-1"><a class="footer-link" href="tel:7899530736">7899530736</a></p>
+            <p class="muted-copy mb-0"><a class="footer-link" href="tel:9686674498">9686674498</a></p>
           </div>
         </div>
         <hr class="footer-line">
         <div class="d-flex flex-wrap justify-content-between gap-2 muted-copy small">
-          <span>© {{ year }} Titanium Fitness 2.0. Demo website.</span>
+          <span>© {{ year }} Titanium Fitness 2.0.</span>
           <span>Strength • Discipline • Performance</span>
         </div>
       </div>

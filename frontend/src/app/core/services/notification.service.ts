@@ -17,7 +17,7 @@ export class NotificationService {
       `Name: ${booking.customer.fullName}`,
       `Phone: ${booking.customer.phone}`,
       `Email: ${booking.customer.email || 'Not provided'}`,
-      `Plan: ${plan?.name ?? 'Unknown'} (${plan?.durationMonths ?? '-'} months)`,
+      `Plan: ${plan?.name ?? 'Unknown'} (${plan?.durationLabel ?? '-'})`,
       `Plan amount: ₹${plan?.price ?? '-'}`,
       `Location: ${location?.name ?? '-'}`,
       `Batch: ${batch?.name ?? '-'}`,

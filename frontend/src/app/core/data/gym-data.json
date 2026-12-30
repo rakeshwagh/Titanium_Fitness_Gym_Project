@@ -2,34 +2,187 @@
   "gym": {
     "name": "Titanium Fitness 2.0",
     "address": "241 Ibrahim Road, C Layout, Bannimantap, Mysuru",
-    "phone": "REPLACE_WITH_GYM_PHONE",
-    "whatsappNumber": "91xxxxxxxxxx",
+    "phone": "7899530736",
+    "secondaryPhone": "9686674498",
+    "whatsappNumber": "917899530736",
     "tagline": "Strength. Discipline. Performance."
   },
   "plans": [
     {
-      "id": "3-month",
-      "name": "Quarterly",
-      "durationMonths": 3,
-      "price": 4500,
-      "description": "Build consistency and momentum.",
+      "id": "personal-starter",
+      "name": "Starter",
+      "category": "Personal Training",
+      "durationMonths": 1,
+      "durationLabel": "12 sessions",
+      "price": 5999,
+      "description": "Personal training starter package.",
       "features": [
-        "Full gym access",
-        "Trainer guidance",
-        "Batch-based training"
+        "12 training sessions",
+        "Personal guidance"
       ]
     },
     {
-      "id": "6-month",
-      "name": "Half Yearly",
-      "durationMonths": 6,
-      "price": 8000,
-      "description": "Commit to a stronger version of you.",
+      "id": "personal-popular",
+      "name": "Popular",
+      "category": "Personal Training",
+      "durationMonths": 2,
+      "durationLabel": "24 sessions",
+      "price": 9499,
+      "description": "Popular personal training package.",
+      "features": [
+        "24 training sessions",
+        "Personal guidance"
+      ]
+    },
+    {
+      "id": "personal-premium",
+      "name": "Premium",
+      "category": "Personal Training",
+      "durationMonths": 3,
+      "durationLabel": "36 sessions",
+      "price": 14999,
+      "description": "Premium personal training package.",
+      "features": [
+        "36 training sessions",
+        "Personal guidance"
+      ]
+    },
+    {
+      "id": "personal-elite",
+      "name": "Elite",
+      "category": "Personal Training",
+      "durationMonths": 4,
+      "durationLabel": "48 sessions",
+      "price": 18999,
+      "description": "Elite personal training package.",
+      "features": [
+        "48 training sessions",
+        "Personal guidance"
+      ]
+    },
+    {
+      "id": "day-pass",
+      "name": "Day Pass",
+      "category": "Membership Pass",
+      "durationMonths": 1,
+      "durationLabel": "1 session",
+      "price": 200,
+      "description": "Single gym session access.",
+      "features": [
+        "One session",
+        "Gym access"
+      ]
+    },
+    {
+      "id": "week-pass",
+      "name": "Week Pass",
+      "category": "Membership Pass",
+      "durationMonths": 1,
+      "durationLabel": "7 days",
+      "price": 899,
+      "description": "Full gym access for one week.",
+      "features": [
+        "7-day gym access"
+      ]
+    },
+    {
+      "id": "cardio-1-month",
+      "name": "Monthly",
+      "category": "Cardio Included",
+      "durationMonths": 1,
+      "durationLabel": "1 month",
+      "price": 1999,
+      "description": "Membership with cardio access.",
       "features": [
         "Full gym access",
-        "Trainer guidance",
-        "Batch-based training",
-        "Best value for long-term training"
+        "Cardio access"
+      ]
+    },
+    {
+      "id": "cardio-3-month",
+      "name": "Quarterly",
+      "category": "Cardio Included",
+      "durationMonths": 3,
+      "durationLabel": "3 months",
+      "price": 5499,
+      "description": "Membership with cardio access.",
+      "features": [
+        "Full gym access",
+        "Cardio access"
+      ]
+    },
+    {
+      "id": "cardio-6-month",
+      "name": "Half Yearly",
+      "category": "Cardio Included",
+      "durationMonths": 6,
+      "durationLabel": "6 months",
+      "price": 8499,
+      "description": "Membership with cardio access.",
+      "features": [
+        "Full gym access",
+        "Cardio access"
+      ]
+    },
+    {
+      "id": "cardio-12-month",
+      "name": "Annual",
+      "category": "Cardio Included",
+      "durationMonths": 12,
+      "durationLabel": "12 months",
+      "price": 11999,
+      "description": "Membership with cardio access.",
+      "features": [
+        "Full gym access",
+        "Cardio access"
+      ]
+    },
+    {
+      "id": "gym-1-month",
+      "name": "Monthly",
+      "category": "Without Cardio",
+      "durationMonths": 1,
+      "durationLabel": "1 month",
+      "price": 1499,
+      "description": "Gym membership without cardio access.",
+      "features": [
+        "Full gym access"
+      ]
+    },
+    {
+      "id": "gym-3-month",
+      "name": "Quarterly",
+      "category": "Without Cardio",
+      "durationMonths": 3,
+      "durationLabel": "3 months",
+      "price": 3999,
+      "description": "Gym membership without cardio access.",
+      "features": [
+        "Full gym access"
+      ]
+    },
+    {
+      "id": "gym-6-month",
+      "name": "Half Yearly",
+      "category": "Without Cardio",
+      "durationMonths": 6,
+      "durationLabel": "6 months",
+      "price": 6499,
+      "description": "Gym membership without cardio access.",
+      "features": [
+        "Full gym access"
+      ]
+    },
+    {
+      "id": "gym-12-month",
+      "name": "Annual",
+      "category": "Without Cardio",
+      "durationMonths": 12,
+      "durationLabel": "12 months",
+      "price": 9999,
+      "description": "Gym membership without cardio access.",
+      "features": [
+        "Full gym access"
       ]
     }
   ],

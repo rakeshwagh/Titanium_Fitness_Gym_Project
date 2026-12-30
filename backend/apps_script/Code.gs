@@ -21,7 +21,11 @@ function doPost(event) {
     const request = JSON.parse(event.postData.contents);
     const expectedSecret = PropertiesService.getScriptProperties().getProperty("API_SECRET");
     if (!expectedSecret || request.secret !== expectedSecret) {
-      return jsonResponse({ success: false, message: "Unauthorized" });
+      return jsonResponse({
+        success: false,
+        error_code: "UNAUTHORIZED",
+        message: "Unauthorized"
+      });
     }
 
     const spreadsheetId = PropertiesService.getScriptProperties().getProperty("SPREADSHEET_ID");
@@ -37,6 +41,8 @@ function doPost(event) {
           return data.membership[header] || "";
         }));
         return jsonResponse({ success: true });
+      case "send_owner_email":
+        return sendOwnerEmail(data);
       case "get_memberships":
         return jsonResponse({ success: true, memberships: getMemberships(sheet) });
       case "update_membership":
@@ -48,8 +54,48 @@ function doPost(event) {
     }
   } catch (error) {
     console.error(error);
-    return jsonResponse({ success: false, message: "Sheet operation failed" });
+    return jsonResponse({
+      success: false,
+      error_code: "SCRIPT_OPERATION_FAILED",
+      message: "Apps Script operation failed"
+    });
   }
+}
+
+function sendOwnerEmail(data) {
+  const recipient = PropertiesService.getScriptProperties()
+    .getProperty("OWNER_NOTIFICATION_EMAIL");
+  const subject = String(data.subject || "").trim();
+  const body = String(data.body || "").trim();
+  if (!recipient) {
+    return jsonResponse({
+      success: false,
+      error_code: "OWNER_EMAIL_NOT_CONFIGURED",
+      message: "Owner email is not configured in Apps Script"
+    });
+  }
+  if (!subject || !body) {
+    return jsonResponse({
+      success: false,
+      error_code: "OWNER_EMAIL_INVALID_REQUEST",
+      message: "Email subject or body is missing"
+    });
+  }
+  try {
+    MailApp.sendEmail({ to: recipient, subject: subject, body: body });
+  } catch (error) {
+    console.error("Owner email submission failed", error.name);
+    return jsonResponse({
+      success: false,
+      error_code: "OWNER_EMAIL_SEND_FAILED",
+      message: "MailApp could not submit the owner email"
+    });
+  }
+  return jsonResponse({ success: true });
+}
+
+function authorizeOwnerEmail() {
+  MailApp.getRemainingDailyQuota();
 }
 
 function getMembershipSheet(spreadsheetId) {

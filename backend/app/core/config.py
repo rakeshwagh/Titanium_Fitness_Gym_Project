@@ -28,6 +28,22 @@ class Settings(BaseSettings):
     GOOGLE_APPS_SCRIPT_URL: str = ""
     GOOGLE_APPS_SCRIPT_SECRET: str = Field(default="", repr=False)
 
+    # Owner notification channel: manual, disabled, email, or whatsapp.
+    OWNER_NOTIFICATION_CHANNEL: Literal[
+        "manual",
+        "disabled",
+        "email",
+        "whatsapp",
+    ] = "manual"
+
+    # WhatsApp Cloud API (only required when OWNER_NOTIFICATION_CHANNEL=whatsapp).
+    WHATSAPP_ACCESS_TOKEN: str = Field(default="", repr=False)
+    WHATSAPP_PHONE_NUMBER_ID: str = ""
+    WHATSAPP_API_VERSION: str = ""
+    WHATSAPP_OWNER_RECIPIENT: str = ""
+    WHATSAPP_OWNER_TEMPLATE_NAME: str = ""
+    WHATSAPP_OWNER_TEMPLATE_LANGUAGE: str = "en"
+
     # Logging
     LOG_LEVEL: str = "INFO"
 

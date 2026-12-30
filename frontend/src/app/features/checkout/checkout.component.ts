@@ -20,7 +20,7 @@ import { NotificationService } from '../../core/services/notification.service';
           <p class="muted-copy">This is a prototype checkout. It does not connect to a payment gateway.</p>
           <div class="summary-row"><span>Customer</span><strong>{{ bookingData.customer.fullName }}</strong></div>
           <div class="summary-row"><span>Mobile</span><strong>{{ bookingData.customer.phone }}</strong></div>
-          <div class="summary-row"><span>Membership</span><strong>{{ plan?.name }} · {{ plan?.durationMonths }} months</strong></div>
+          <div class="summary-row"><span>Membership</span><strong>{{ plan?.name }} · {{ plan?.durationLabel }}</strong></div>
           <div class="summary-row"><span>Training batch</span><strong>{{ batch?.timing }}</strong></div>
           <div class="summary-total"><span>Demo amount</span><strong>₹{{ plan?.price | number }}</strong></div>
           <div class="demo-note mt-3"><i class="bi bi-exclamation-triangle"></i> DEMO PAYMENT — NO REAL MONEY WILL BE CHARGED.</div>
@@ -30,7 +30,7 @@ import { NotificationService } from '../../core/services/notification.service';
             <span *ngIf="completed">Demo completed</span>
           </button>
           <div class="alert alert-success mt-3" *ngIf="completed">
-            <strong>Demo payment successful and membership saved!</strong><br>
+            <strong>Demo registration saved.</strong><br>
             {{ notificationMessage }}
             <div class="mt-3 d-flex gap-2 flex-wrap">
               <a *ngIf="notificationLink" [href]="notificationLink" target="_blank" rel="noopener" class="btn btn-yellow">Open WhatsApp enquiry</a>
@@ -80,16 +80,36 @@ export class CheckoutComponent {
         batch_id: this.bookingData.batchId,
         whatsapp_consent: false
       });
-      this.notificationLink = this.notification.createOwnerChatUrl(
-        this.bookingData,
-        registration.membership_id
+      this.notificationLink = registration.owner_notification_channel === 'manual'
+        ? this.notification.createOwnerChatUrl(this.bookingData, registration.membership_id)
+        : '';
+      this.notificationMessage = this.getOwnerNotificationMessage(
+        registration.owner_notification_channel,
+        registration.owner_notification_status
       );
-      this.notificationMessage = `Membership ID: ${registration.membership_id}. To notify the gym, open WhatsApp and press Send.`;
       this.completed = true;
     } catch (error) {
       this.errorMessage = error instanceof Error ? error.message : 'Membership registration failed.';
     } finally {
       this.processing = false;
     }
+  }
+
+  private getOwnerNotificationMessage(
+    channel: 'manual' | 'disabled' | 'email' | 'whatsapp',
+    status: 'manual' | 'disabled' | 'accepted' | 'failed'
+  ): string {
+    if (status === 'failed') {
+      return 'Owner notification could not be submitted. The registration is saved; please contact the gym directly.';
+    }
+    if (status === 'accepted') {
+      return channel === 'email'
+        ? 'Owner email notification submitted.'
+        : 'Owner WhatsApp notification submitted to Meta.';
+    }
+    if (status === 'disabled') {
+      return 'Owner notifications are disabled.';
+    }
+    return 'To notify the gym, open WhatsApp and press Send.';
   }
 }
