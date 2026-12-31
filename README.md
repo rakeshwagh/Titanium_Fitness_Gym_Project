@@ -5,9 +5,10 @@ collects a member's plan and contact details; the FastAPI backend validates the
 registration, stores it in Google Sheets through Google Apps Script, and can
 notify the gym owner by manual WhatsApp link, email, or WhatsApp Cloud API.
 
-> **Payment status:** Checkout is a demo. It does not collect money or verify a
-> payment. Do not describe a registration as paid until a real payment gateway
-> and server-side payment verification are implemented.
+> **Payment status:** Registrations use `payment_status=pending`. The application
+> does not collect or verify online payments. Do not describe a registration as
+> paid until a payment gateway and server-side payment verification are
+> implemented.
 
 ## Client setup and launch SOP
 
@@ -87,7 +88,7 @@ message status in the client account.
 - [ ] Production site uses HTTPS and the intended domain.
 - [ ] Every plan displays the agreed name, session/duration, and INR amount.
 - [ ] A test registration reaches the correct Google Sheet with the correct plan
-      amount and demo payment status.
+      amount and payment-pending status.
 - [ ] The chosen owner notification channel works and reports failures clearly.
 - [ ] WhatsApp recipient has opted in and the approved template matches the
       template name, language, and parameter order in backend configuration.
@@ -95,7 +96,8 @@ message status in the client account.
 - [ ] Client has access to hosting, domain/DNS, Google Apps Script, Meta
       Business, source repository, and recovery methods.
 - [ ] Backups and an operational contact are documented.
-- [ ] Demo payment wording is visible; no real-payment claim is made.
+- [ ] Payment-pending wording is visible; no payment is claimed before
+      verification.
 
 ## Project structure
 
@@ -105,7 +107,7 @@ message status in the client account.
 
 ## Known limitations
 
-- Checkout is simulated; no payment gateway is connected.
+- Online payment is not collected; no payment gateway is connected.
 - Membership storage is a Google Sheet accessed via Apps Script, not a
   production database.
 - There is no staff login, admin dashboard, automated retry queue, or customer

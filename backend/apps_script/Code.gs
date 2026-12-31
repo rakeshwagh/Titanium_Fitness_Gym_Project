@@ -1,19 +1,19 @@
 const HEADERS = [
-  "membership_id",
-  "customer_name",
-  "mobile_number",
-  "email",
-  "membership_type",
-  "membership_amount",
-  "currency",
-  "payment_status",
-  "registration_status",
-  "membership_start_date",
-  "membership_end_date",
-  "registration_date",
-  "whatsapp_consent",
-  "location_id",
-  "batch_id"
+  "Membership_id",
+  "Customer_name",
+  "Mobile_number",
+  "Email",
+  "Membership_type",
+  "Membership_amount",
+  "Currency",
+  "Payment_status",
+  "Registration_status",
+  "Membership_start_date",
+  "Membership_end_date",
+  "Registration_date",
+  "Whatsapp_consent",
+  "Location_id",
+  "Batch_id"
 ];
 
 function doPost(event) {
@@ -38,7 +38,7 @@ function doPost(event) {
     switch (request.action) {
       case "append_membership":
         sheet.appendRow(sheetHeaders(sheet).map(function (header) {
-          return data.membership[header] || "";
+          return data.membership[normalizeHeader(header)] || "";
         }));
         return jsonResponse({ success: true });
       case "send_owner_email":
@@ -110,9 +110,14 @@ function getMembershipSheet(spreadsheetId) {
   } else {
     const existingHeaders = sheetHeaders(sheet);
     HEADERS.forEach(function (header) {
-      if (existingHeaders.indexOf(header) === -1) {
+      const normalizedHeader = normalizeHeader(header);
+      const existingIndex = existingHeaders.map(normalizeHeader).indexOf(normalizedHeader);
+      if (existingIndex === -1) {
         sheet.getRange(1, sheet.getLastColumn() + 1).setValue(header);
         existingHeaders.push(header);
+      } else if (existingHeaders[existingIndex] !== header) {
+        sheet.getRange(1, existingIndex + 1).setValue(header);
+        existingHeaders[existingIndex] = header;
       }
     });
   }
@@ -126,6 +131,10 @@ function sheetHeaders(sheet) {
   return sheet.getRange(1, 1, 1, sheet.getLastColumn()).getValues()[0];
 }
 
+function normalizeHeader(header) {
+  return String(header || "").trim().toLowerCase();
+}
+
 function getMemberships(sheet) {
   const values = sheet.getDataRange().getValues();
   if (values.length < 2) {
@@ -135,7 +144,7 @@ function getMemberships(sheet) {
   return values.slice(1).map(function (row) {
     const membership = {};
     headers.forEach(function (header, index) {
-      membership[header] = row[index] === null ? "" : String(row[index]);
+      membership[normalizeHeader(header)] = row[index] === null ? "" : String(row[index]);
     });
     return membership;
   });
@@ -144,11 +153,11 @@ function getMemberships(sheet) {
 function updateMembership(sheet, data) {
   const values = sheet.getDataRange().getValues();
   const headers = values[0];
-  const idColumn = headers.indexOf("membership_id");
+  const idColumn = headers.map(normalizeHeader).indexOf("membership_id");
   for (let index = 1; index < values.length; index += 1) {
     if (String(values[index][idColumn]) === String(data.membership_id)) {
       Object.keys(data.updates || {}).forEach(function (key) {
-        const column = headers.indexOf(key);
+        const column = headers.map(normalizeHeader).indexOf(normalizeHeader(key));
         if (column !== -1 && key !== "membership_id") {
           sheet.getRange(index + 1, column + 1).setValue(data.updates[key]);
         }
@@ -161,7 +170,7 @@ function updateMembership(sheet, data) {
 
 function deleteMembership(sheet, membershipId) {
   const values = sheet.getDataRange().getValues();
-  const idColumn = values[0].indexOf("membership_id");
+  const idColumn = values[0].map(normalizeHeader).indexOf("membership_id");
   for (let index = 1; index < values.length; index += 1) {
     if (String(values[index][idColumn]) === String(membershipId)) {
       sheet.deleteRow(index + 1);

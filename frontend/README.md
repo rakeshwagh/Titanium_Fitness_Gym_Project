@@ -5,7 +5,8 @@ the plan catalogue, collects customer/plan details, and calls the FastAPI
 backend. The backend owns plan validation, registration storage, and configured
 owner notifications.
 
-> Checkout is a demo and does not collect or verify real payments.
+> Registration does not collect or verify online payments. Payment status is
+> pending until confirmed directly with the gym.
 
 ## Requirements
 
@@ -73,7 +74,7 @@ the provider accepted the request; it is not proof of final delivery.
 - Confirm HTTPS hosting, production API routing, and the allowed backend CORS
   origin.
 - Publish a privacy notice and agree on access/retention of customer data.
-- Verify the demo-payment notice remains visible. This app has no real payment
-  gateway or payment verification.
+- Verify the payment-pending notice remains visible. This app has no online
+  payment gateway or payment verification.
 - Test one registration per plan family and confirm the stored price and
   selected owner-notification behavior.

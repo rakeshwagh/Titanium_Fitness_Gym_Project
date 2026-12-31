@@ -14,7 +14,6 @@ from pydantic import (
 
 class PaymentStatus(str, Enum):
     PENDING = "pending"
-    DEMO_COMPLETED = "demo_completed"
 
 
 class RegistrationStatus(str, Enum):

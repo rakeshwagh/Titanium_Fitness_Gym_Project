@@ -4,9 +4,9 @@ The backend is a FastAPI application. It validates membership registrations,
 stores them through a client-owned Google Apps Script web app, and optionally
 submits an owner notification through Apps Script email or WhatsApp Cloud API.
 
-> Checkout is demo-only. `payment_status` is not proof of a real payment. Do not
-> enable real memberships or claim payment was collected until payment gateway
-> integration and server-side payment verification are in place.
+> Registration is recorded with `payment_status=pending`. It does not collect
+> or verify online payments. Payment must be confirmed separately by the gym
+> until payment gateway integration and server-side verification are in place.
 
 ## Requirements
 
@@ -100,9 +100,9 @@ recipient.
    Properties. The address is not supplied by the browser or exposed in
    Angular.
 2. Set `OWNER_NOTIFICATION_CHANNEL=email` on the backend.
-3. Restart the backend and submit a test registration.
+3. Restart the backend and submit a registration.
 4. Confirm the owner receives the membership ID, customer contact, selected
-   plan, backend plan amount, and an explicit demo-payment note.
+   plan, backend plan amount, and payment-pending note.
 
 Apps Script sends email using `MailApp`. Google quotas and account policies
 apply. If Apps Script rejects or cannot submit an email, the membership remains
@@ -133,7 +133,7 @@ the failure. Check Apps Script executions and the backend logs before retrying.
    - Language: `en`
    - Body:
      ```text
-     New membership enquiry. ID: {{1}}; Customer: {{2}}; Mobile: {{3}}; Email: {{4}}; Plan: {{5}}; Amount: {{6}}; Location ID: {{7}}; Batch ID: {{8}}. Checkout is demo only; no payment was collected.
+     New membership enquiry. ID: {{1}}; Customer: {{2}}; Mobile: {{3}}; Email: {{4}}; Plan: {{5}}; Amount: {{6}}; Location ID: {{7}}; Batch ID: {{8}}. Payment status: pending; no online payment was collected.
      ```
    - Keep the placeholders in the same order. Meta controls approval and
      category; use the approved name/language shown in the account.

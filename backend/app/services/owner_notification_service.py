@@ -51,7 +51,7 @@ class OwnerNotificationService:
                 f"Amount: {membership['currency']} {membership['membership_amount']}",
                 f"Location ID: {membership['location_id']}",
                 f"Batch ID: {membership['batch_id']}",
-                "Payment: Demo only; no real payment was processed.",
+                "Payment status: pending; no online payment was collected.",
             ]
         )
 

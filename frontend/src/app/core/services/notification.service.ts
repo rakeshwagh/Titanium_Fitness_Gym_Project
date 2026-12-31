@@ -23,7 +23,7 @@ export class NotificationService {
       `Batch: ${batch?.name ?? '-'}`,
       `Timing: ${batch?.timing ?? '-'}`,
       `Trainer: ${batch?.trainer ?? '-'}`,
-      'Payment: DEMO PAYMENT - NO REAL MONEY COLLECTED'
+      'Payment status: pending - no online payment collected'
     ].join('\n');
 
     const number = this.gymData.gym.whatsappNumber;

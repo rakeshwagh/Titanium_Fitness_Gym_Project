@@ -13,21 +13,21 @@ from app.core.exceptions import AppException
 logger = logging.getLogger(__name__)
 
 HEADERS = [
-    "membership_id",
-    "customer_name",
-    "mobile_number",
-    "email",
-    "membership_type",
-    "membership_amount",
-    "currency",
-    "payment_status",
-    "registration_status",
-    "membership_start_date",
-    "membership_end_date",
-    "registration_date",
-    "whatsapp_consent",
-    "location_id",
-    "batch_id",
+    "Membership_id",
+    "Customer_name",
+    "Mobile_number",
+    "Email",
+    "Membership_type",
+    "Membership_amount",
+    "Currency",
+    "Payment_status",
+    "Registration_status",
+    "Membership_start_date",
+    "Membership_end_date",
+    "Registration_date",
+    "Whatsapp_consent",
+    "Location_id",
+    "Batch_id",
 ]
 
 
@@ -112,7 +112,7 @@ class GoogleSheetsService:
         membership: dict[str, Any],
     ) -> dict[str, Any]:
         return {
-            header: self._serialize_value(membership.get(header))
+            header.lower(): self._serialize_value(membership.get(header.lower()))
             for header in HEADERS
         }
 
@@ -165,7 +165,8 @@ class GoogleSheetsService:
                 "updates": {
                     key: self._serialize_value(value)
                     for key, value in updates.items()
-                    if key in HEADERS and key != "membership_id"
+                    if key in {header.lower() for header in HEADERS}
+                    and key != "membership_id"
                 },
             },
         )

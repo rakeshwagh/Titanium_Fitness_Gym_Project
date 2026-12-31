@@ -67,8 +67,11 @@ import { BookingService } from '../../core/services/booking.service';
                 <div class="summary-row"><span>Location</span><strong>{{ selectedLocation?.name || 'Not selected' }}</strong></div>
                 <div class="summary-row"><span>Batch</span><strong>{{ selectedBatch?.timing || 'Not selected' }}</strong></div>
                 <div class="summary-total"><span>Plan amount</span><strong>₹{{ selectedPlan?.price || 0 | number }}</strong></div>
-                <div class="demo-note"><i class="bi bi-info-circle"></i> This is a demonstration booking. No real payment will be collected.</div>
-                <button class="btn btn-yellow w-100 mt-3" type="submit">Continue to demo payment <i class="bi bi-arrow-right"></i></button>
+                <div class="info-note"><i class="bi bi-info-circle"></i> No online payment is collected here. Submit to register your membership enquiry.</div>
+                <div class="alert alert-warning mt-3 mb-0" role="alert" *ngIf="showValidationMessage">
+                  Please complete the required fields and correct any invalid details before continuing.
+                </div>
+                <button class="btn btn-yellow w-100 mt-3" type="submit">Continue to checkout <i class="bi bi-arrow-right"></i></button>
                 <p class="field-note text-center mt-3 mb-0">Fields marked * are required.</p>
               </div>
             </div>
@@ -89,6 +92,7 @@ export class MembershipComponent {
     phone: ['', [Validators.required, Validators.pattern(/^[6-9]\d{9}$/)]],
     email: ['', [Validators.email]]
   });
+  showValidationMessage = false;
 
   get availableBatches() {
     const locationId = this.form.controls.locationId.value;
@@ -103,7 +107,12 @@ export class MembershipComponent {
   }
 
   continueToCheckout() {
-    if (this.form.invalid) { this.form.markAllAsTouched(); return; }
+    if (this.form.invalid) {
+      this.showValidationMessage = true;
+      this.form.markAllAsTouched();
+      return;
+    }
+    this.showValidationMessage = false;
     const v = this.form.getRawValue();
     this.booking.save({
       planId: v.planId!,

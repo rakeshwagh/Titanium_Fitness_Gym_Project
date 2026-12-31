@@ -11,26 +11,26 @@ import { NotificationService } from '../../core/services/notification.service';
   selector: 'app-checkout',
   imports: [CommonModule, RouterLink],
   template: `
-    <section class="page-heading"><div class="container"><p class="eyebrow">FINAL STEP</p><h1>DEMO <span>CHECKOUT.</span></h1><p class="muted-copy">Review your selection and complete the simulated payment.</p></div></section>
+    <section class="page-heading"><div class="container"><p class="eyebrow">FINAL STEP</p><h1>MEMBERSHIP <span>CHECKOUT.</span></h1><p class="muted-copy">Review your selection and submit your membership registration.</p></div></section>
     <section class="section-pad pt-4">
       <div class="container">
         <div class="checkout-card mx-auto" *ngIf="bookingData; else noBooking">
           <div class="checkout-icon"><i class="bi bi-shield-check"></i></div>
           <h2>Review your membership</h2>
-          <p class="muted-copy">This is a prototype checkout. It does not connect to a payment gateway.</p>
+          <p class="muted-copy">No online payment is collected during registration. Payment will be confirmed directly with the gym.</p>
           <div class="summary-row"><span>Customer</span><strong>{{ bookingData.customer.fullName }}</strong></div>
           <div class="summary-row"><span>Mobile</span><strong>{{ bookingData.customer.phone }}</strong></div>
           <div class="summary-row"><span>Membership</span><strong>{{ plan?.name }} · {{ plan?.durationLabel }}</strong></div>
           <div class="summary-row"><span>Training batch</span><strong>{{ batch?.timing }}</strong></div>
-          <div class="summary-total"><span>Demo amount</span><strong>₹{{ plan?.price | number }}</strong></div>
-          <div class="demo-note mt-3"><i class="bi bi-exclamation-triangle"></i> DEMO PAYMENT — NO REAL MONEY WILL BE CHARGED.</div>
-          <button class="btn btn-yellow btn-lg w-100 mt-4" (click)="completeDemoPayment()" [disabled]="processing || completed">
-            <span *ngIf="!processing && !completed">Pay now (demo)</span>
-            <span *ngIf="processing">Processing demo...</span>
-            <span *ngIf="completed">Demo completed</span>
+          <div class="summary-total"><span>Plan amount</span><strong>₹{{ plan?.price | number }}</strong></div>
+          <div class="info-note mt-3"><i class="bi bi-exclamation-triangle"></i> PAYMENT PENDING — NO ONLINE PAYMENT HAS BEEN COLLECTED.</div>
+          <button class="btn btn-yellow btn-lg w-100 mt-4" (click)="completeRegistration()" [disabled]="processing || completed">
+            <span *ngIf="!processing && !completed">Complete registration</span>
+            <span *ngIf="processing">Submitting registration...</span>
+            <span *ngIf="completed">Registration complete</span>
           </button>
           <div class="alert alert-success mt-3" *ngIf="completed">
-            <strong>Demo registration saved.</strong><br>
+            <strong>Registration saved.</strong><br>
             {{ notificationMessage }}
             <div class="mt-3 d-flex gap-2 flex-wrap">
               <a *ngIf="notificationLink" [href]="notificationLink" target="_blank" rel="noopener" class="btn btn-yellow">Open WhatsApp enquiry</a>
@@ -64,12 +64,12 @@ export class CheckoutComponent {
     private notification: NotificationService
   ) {}
 
-  async completeDemoPayment() {
+  async completeRegistration() {
     if (!this.bookingData || this.processing || this.completed) return;
     this.processing = true;
     this.errorMessage = '';
     try {
-      // This remains a demo payment; the API call stores the membership enquiry.
+      // The API stores the membership enquiry; payment is confirmed separately.
       await new Promise(resolve => setTimeout(resolve, 900));
       const registration = await this.membershipApi.register({
         name: this.bookingData.customer.fullName,
