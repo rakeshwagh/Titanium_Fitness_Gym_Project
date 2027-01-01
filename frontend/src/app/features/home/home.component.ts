@@ -1,11 +1,12 @@
 import { Component } from '@angular/core';
+import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { GymDataService } from '../../core/services/gym-data.service';
 
 @Component({
   standalone: true,
   selector: 'app-home',
-  imports: [RouterLink],
+  imports: [CommonModule, RouterLink],
   template: `
     <section class="hero-section">
       <div class="hero-overlay"></div>
@@ -43,9 +44,9 @@ import { GymDataService } from '../../core/services/gym-data.service';
           <div class="col-lg-5"><p class="muted-copy mb-0">A focused training environment for people ready to put in the work. Find your rhythm, follow your plan, and make every session count.</p></div>
         </div>
         <div class="row g-3">
-          <div class="col-md-4"><div class="feature-card"><i class="bi bi-activity"></i><h3>Train consistently</h3><p>Build a routine that supports your long-term fitness goals.</p></div></div>
-          <div class="col-md-4"><div class="feature-card"><i class="bi bi-person-arms-up"></i><h3>Get guided support</h3><p>Choose a batch and train with guidance from the gym team.</p></div></div>
-          <div class="col-md-4"><div class="feature-card"><i class="bi bi-lightning-charge"></i><h3>Keep progressing</h3><p>Bring discipline to every session and keep improving.</p></div></div>
+          <div class="col-6 col-xl-3" *ngFor="let image of galleryImages">
+            <img class="feature-gallery-image" [src]="image.src" [alt]="image.alt" loading="lazy">
+          </div>
         </div>
       </div>
     </section>
@@ -59,5 +60,12 @@ import { GymDataService } from '../../core/services/gym-data.service';
   `
 })
 export class HomeComponent {
+  galleryImages = [
+    { src: 'assets/IMG_8341.jpeg', alt: 'Titanium Fitness personal training packages' },
+    { src: 'assets/IMG_8342.jpeg', alt: 'Titanium Fitness cardio-included memberships' },
+    { src: 'assets/IMG_8413.jpeg', alt: 'Titanium Fitness memberships without cardio' },
+    { src: 'assets/IMG_8426.jpeg', alt: 'Titanium Fitness day and week passes' }
+  ];
+
   constructor(public data: GymDataService) {}
 }

@@ -38,14 +38,17 @@ import { BookingService } from '../../core/services/booking.service';
                 <label class="form-label">Gym location</label>
                 <select class="form-select form-control-dark" formControlName="locationId">
                   <option value="">Select location</option>
-                  <option *ngFor="let loc of data.locations" [value]="loc.id">{{ loc.name }} — {{ loc.address }}</option>
+                  <option *ngFor="let loc of data.locations" [value]="loc.id">{{ loc.name }}</option>
                 </select>
+                <p class="field-note location-address" *ngIf="selectedLocation">{{ selectedLocation.address }}</p>
                 <label class="form-label mt-3">Batch and timing</label>
                 <select class="form-select form-control-dark" formControlName="batchId">
                   <option value="">Select batch</option>
                   <option *ngFor="let batch of availableBatches" [value]="batch.id">{{ batch.name }} · {{ batch.timing }} · {{ batch.trainer }}</option>
                 </select>
-                <p class="field-note" *ngIf="availableBatches.length === 0">Choose a location to view available batches.</p>
+                <p class="field-note" *ngIf="availableBatches.length === 0">
+                  {{ form.controls.locationId.value ? 'No batches are currently listed for this location. Please contact the gym to enquire.' : 'Choose a location to view available batches.' }}
+                </p>
               </div>
 
               <h2 class="form-section-title mt-5">03 / YOUR DETAILS</h2>

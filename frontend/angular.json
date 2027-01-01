@@ -22,7 +22,7 @@
               "node_modules/bootstrap-icons/font/bootstrap-icons.css",
               "src/styles.css"
             ],
-            "assets": ["src/favicon.svg"]
+            "assets": ["src/favicon.svg", "src/assets"]
           },
           "configurations": {
             "production": {

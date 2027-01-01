@@ -1,11 +1,12 @@
 import { Component } from '@angular/core';
+import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { GymDataService } from '../../core/services/gym-data.service';
 
 @Component({
   selector: 'app-footer',
   standalone: true,
-  imports: [RouterLink],
+  imports: [CommonModule, RouterLink],
   template: `
     <footer id="contact" class="site-footer">
       <div class="container py-5">
@@ -16,7 +17,10 @@ import { GymDataService } from '../../core/services/gym-data.service';
           </div>
           <div class="col-lg-3">
             <h6 class="footer-heading">VISIT US</h6>
-            <p class="muted-copy">{{ data.gym.address }}</p>
+            <div *ngFor="let location of data.locations">
+              <p class="muted-copy mb-1"><strong>{{ location.name }}</strong></p>
+              <p class="muted-copy">{{ location.address }}</p>
+            </div>
           </div>
           <div class="col-lg-3">
             <h6 class="footer-heading">GET STARTED</h6>
